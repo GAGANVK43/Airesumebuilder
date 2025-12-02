@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-section, .preview-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-ai {
+            background-color: var(--success);
+            margin-top: 10px;
+        }
+        
+        .btn-ai:hover {
+            background-color: #3aa8d0;
+        }
+        
+        .btn-full {
+            width: 100%;
+        }
+        
+        .resume-preview {
+            background: white;
+            min-height: 500px;
+            padding: 30px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+        
+        .resume-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .resume-name {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+        
+        .resume-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .resume-contact {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .resume-section {
+            margin-bottom: 25px;
+        }
+        
+        .resume-section-title {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .experience-item, .education-item {
+            margin-bottom: 15px;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .item-title {
+            font-weight: 600;
+        }
+        
+        .item-date {
+            color: #666;
+        }
+        
+        .item-subtitle {
+            font-style: italic;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-tag {
+            background-color: #e9ecef;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .ai-suggestions {
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+        
+        .ai-suggestions h4 {
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Resume Builder</h1>
+            <p class="subtitle">Create a professional resume with AI-powered enhancements</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="form-section">
+                <h2 class="section-title">Your Information</h2>
+                
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="John Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label for="jobTitle">Professional Title</label>
+                    <input type="text" id="jobTitle" placeholder="Software Engineer">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="john.doe@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" placeholder="(123) 456-7890">
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="City, State">
+                </div>
+                
+                <div class="form-group">
+                    <label for="summary">Professional Summary</label>
+                    <textarea id="summary" placeholder="Brief overview of your professional background and skills"></textarea>
+                    <button class="btn btn-ai" id="enhanceSummary">
+                        <i class="fas fa-magic"></i> Enhance with AI
+                    </button>
+                </div>
+                
+                <h2 class="section-title">Experience</h2>
+                
+                <div class="form-group">
+                    <label for="experience">Work Experience</label>
+                    <textarea id="experience" placeholder="Describe your work experience, including job titles, companies, and key accomplishments"></textarea>
+                    <button class="btn btn-ai" id="enhanceExperience">
+                        <i class="fas fa-magic"></i> Enhance with AI
+                    </button>
+                </div>
+                
+                <h2 class="section-title">Education</h2>
+                
+                <div class="form-group">
+                    <label for="education">Education</label>
+                    <textarea id="education" placeholder="List your educational background, including degrees, institutions, and dates"></textarea>
+                </div>
+                
+                <h2 class="section-title">Skills</h2>
+                
+                <div class="form-group">
+                    <label for="skills">Skills (comma separated)</label>
+                    <input type="text" id="skills" placeholder="JavaScript, HTML, CSS, React, Node.js">
+                    <button class="btn btn-ai" id="suggestSkills">
+                        <i class="fas fa-lightbulb"></i> Suggest Skills with AI
+                    </button>
+                </div>
+                
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>AI is working its magic...</p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-full" id="generateResume">Generate Resume</button>
+                    <button class="btn btn-full" id="downloadResume">Download PDF</button>
+                </div>
+            </section>
+            
+            <section class="preview-section">
+                <h2 class="section-title">Resume Preview</h2>
+                
+                <div class="resume-preview" id="resumePreview">
+                    <div class="resume-header">
+                        <h1 class="resume-name">Your Name</h1>
+                        <p class="resume-title">Professional Title</p>
+                        <div class="resume-contact">
+                            <span>email@example.com</span>
+                            <span>(123) 456-7890</span>
+                            <span>City, State</span>
+                        </div>
+                    </div>
+                    
+                    <div class="resume-section">
+                        <h3 class="resume-section-title">Professional Summary</h3>
+                        <p>Your professional summary will appear here. Use the AI enhancement to improve it.</p>
+                    </div>
+                    
+                    <div class="resume-section">
+                        <h3 class="resume-section-title">Experience</h3>
+                        <div class="experience-item">
+                            <div class="item-header">
+                                <span class="item-title">Job Title</span>
+                                <span class="item-date">Start Date - End Date</span>
+                            </div>
+                            <div class="item-subtitle">Company Name, Location</div>
+                            <p>Description of your responsibilities and achievements.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="resume-section">
+                        <h3 class="resume-section-title">Education</h3>
+                        <div class="education-item">
+                            <div class="item-header">
+                                <span class="item-title">Degree Name</span>
+                                <span class="item-date">Graduation Date</span>
+                            </div>
+                            <div class="item-subtitle">Institution Name, Location</div>
+                        </div>
+                    </div>
+                    
+                    <div class="resume-section">
+                        <h3 class="resume-section-title">Skills</h3>
+                        <div class="skills-list">
+                            <span class="skill-tag">Sample Skill 1</span>
+                            <span class="skill-tag">Sample Skill 2</span>
+                            <span class="skill-tag">Sample Skill 3</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ai-suggestions" id="aiSuggestions" style="display: none;">
+                    <h4>AI Suggestions</h4>
+                    <p id="suggestionText">AI suggestions will appear here when you use the enhancement features.</p>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>AI Resume Builder &copy; 2023 | Powered by AI Technology</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const fullNameInput = document.getElementById('fullName');
+        const jobTitleInput = document.getElementById('jobTitle');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const locationInput = document.getElementById('location');
+        const summaryInput = document.getElementById('summary');
+        const experienceInput = document.getElementById('experience');
+        const educationInput = document.getElementById('education');
+        const skillsInput = document.getElementById('skills');
+        
+        const enhanceSummaryBtn = document.getElementById('enhanceSummary');
+        const enhanceExperienceBtn = document.getElementById('enhanceExperience');
+        const suggestSkillsBtn = document.getElementById('suggestSkills');
+        const generateResumeBtn = document.getElementById('generateResume');
+        const downloadResumeBtn = document.getElementById('downloadResume');
+        
+        const resumePreview = document.getElementById('resumePreview');
+        const aiSuggestions = document.getElementById('aiSuggestions');
+        const suggestionText = document.getElementById('suggestionText');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        
+        // Update resume preview in real-time
+        function updateResumePreview() {
+            const name = fullNameInput.value || 'Your Name';
+            const title = jobTitleInput.value || 'Professional Title';
+            const email = emailInput.value || 'email@example.com';
+            const phone = phoneInput.value || '(123) 456-7890';
+            const location = locationInput.value || 'City, State';
+            const summary = summaryInput.value || 'Your professional summary will appear here. Use the AI enhancement to improve it.';
+            const experience = experienceInput.value || 'Job Title\nStart Date - End Date\nCompany Name, Location\nDescription of your responsibilities and achievements.';
+            const education = educationInput.value || 'Degree Name\nGraduation Date\nInstitution Name, Location';
+            const skills = skillsInput.value ? skillsInput.value.split(',').map(skill => skill.trim()) : ['Sample Skill 1', 'Sample Skill 2', 'Sample Skill 3'];
+            
+            // Update the preview
+            resumePreview.querySelector('.resume-name').textContent = name;
+            resumePreview.querySelector('.resume-title').textContent = title;
+            
+            const contactElements = resumePreview.querySelector('.resume-contact').children;
+            contactElements[0].textContent = email;
+            contactElements[1].textContent = phone;
+            contactElements[2].textContent = location;
+            
+            resumePreview.querySelectorAll('.resume-section')[0].querySelector('p').textContent = summary;
+            
+            // Format experience
+            const experienceSection = resumePreview.querySelectorAll('.resume-section')[1];
+            experienceSection.innerHTML = '<h3 class="resume-section-title">Experience</h3>';
+            
+            if (experience.trim()) {
+                const experiences = experience.split('\n\n');
+                experiences.forEach(exp => {
+                    if (exp.trim()) {
+                        const expItem = document.createElement('div');
+                        expItem.className = 'experience-item';
+                        
+                        const lines = exp.split('\n');
+                        if (lines.length >= 3) {
+                            const itemHeader = document.createElement('div');
+                            itemHeader.className = 'item-header';
+                            
+                            const itemTitle = document.createElement('span');
+                            itemTitle.className = 'item-title';
+                            itemTitle.textContent = lines[0];
+                            
+                            const itemDate = document.createElement('span');
+                            itemDate.className = 'item-date';
+                            itemDate.textContent = lines[1];
+                            
+                            itemHeader.appendChild(itemTitle);
+                            itemHeader.appendChild(itemDate);
+                            
+                            const itemSubtitle = document.createElement('div');
+                            itemSubtitle.className = 'item-subtitle';
+                            itemSubtitle.textContent = lines[2];
+                            
+                            const itemDescription = document.createElement('p');
+                            itemDescription.textContent = lines.slice(3).join('\n');
+                            
+                            expItem.appendChild(itemHeader);
+                            expItem.appendChild(itemSubtitle);
+                            expItem.appendChild(itemDescription);
+                        } else {
+                            expItem.textContent = exp;
+                        }
+                        
+                        experienceSection.appendChild(expItem);
+                    }
+                });
+            }
+            
+            // Format education
+            const educationSection = resumePreview.querySelectorAll('.resume-section')[2];
+            educationSection.innerHTML = '<h3 class="resume-section-title">Education</h3>';
+            
+            if (education.trim()) {
+                const educations = education.split('\n\n');
+                educations.forEach(edu => {
+                    if (edu.trim()) {
+                        const eduItem = document.createElement('div');
+                        eduItem.className = 'education-item';
+                        
+                        const lines = edu.split('\n');
+                        if (lines.length >= 2) {
+                            const itemHeader = document.createElement('div');
+                            itemHeader.className = 'item-header';
+                            
+                            const itemTitle = document.createElement('span');
+                            itemTitle.className = 'item-title';
+                            itemTitle.textContent = lines[0];
+                            
+                            const itemDate = document.createElement('span');
+                            itemDate.className = 'item-date';
+                            itemDate.textContent = lines[1];
+                            
+                            itemHeader.appendChild(itemTitle);
+                            itemHeader.appendChild(itemDate);
+                            
+                            const itemSubtitle = document.createElement('div');
+                            itemSubtitle.className = 'item-subtitle';
+                            itemSubtitle.textContent = lines[2] || '';
+                            
+                            eduItem.appendChild(itemHeader);
+                            eduItem.appendChild(itemSubtitle);
+                        } else {
+                            eduItem.textContent = edu;
+                        }
+                        
+                        educationSection.appendChild(eduItem);
+                    }
+                });
+            }
+            
+            // Update skills
+            const skillsSection = resumePreview.querySelectorAll('.resume-section')[3];
+            const skillsList = skillsSection.querySelector('.skills-list');
+            skillsList.innerHTML = '';
+            
+            skills.forEach(skill => {
+                if (skill.trim()) {
+                    const skillTag = document.createElement('span');
+                    skillTag.className = 'skill-tag';
+                    skillTag.textContent = skill;
+                    skillsList.appendChild(skillTag);
+                }
+            });
+        }
+        
+        // Simulate AI enhancement
+        function enhanceWithAI(text, type) {
+            loadingIndicator.style.display = 'block';
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                loadingIndicator.style.display = 'none';
+                
+                let enhancedText = text;
+                let suggestion = '';
+                
+                if (type === 'summary') {
+                    enhancedText = text + " With a proven track record of delivering high-quality solutions and exceeding expectations. Adept at collaborating with cross-functional teams to drive project success.";
+                    suggestion = "I've enhanced your summary to sound more professional and impactful. Consider adding specific metrics if you have them.";
+                } else if (type === 'experience') {
+                    enhancedText = text + "\n\n• Increased efficiency by 15% through process optimization\n• Led a team of 5 developers on key projects\n• Implemented new systems that reduced costs by 20%";
+                    suggestion = "I've added some quantifiable achievements to your experience. Replace these with your actual accomplishments and metrics.";
+                } else if (type === 'skills') {
+                    const currentSkills = text ? text.split(',').map(skill => skill.trim()) : [];
+                    const suggestedSkills = ['Project Management', 'Agile Methodology', 'Problem Solving', 'Team Leadership', 'Communication'];
+                    
+                    // Add suggested skills that aren't already there
+                    suggestedSkills.forEach(skill => {
+                        if (!currentSkills.includes(skill)) {
+                            currentSkills.push(skill);
+                        }
+                    });
+                    
+                    enhancedText = currentSkills.join(', ');
+                    suggestion = "I've added some commonly sought-after soft skills to complement your technical skills. Consider which ones best match your experience.";
+                }
+                
+                // Show suggestions
+                aiSuggestions.style.display = 'block';
+                suggestionText.textContent = suggestion;
+                
+                return enhancedText;
+            }, 1500);
+        }
+        
+        // Event Listeners
+        fullNameInput.addEventListener('input', updateResumePreview);
+        jobTitleInput.addEventListener('input', updateResumePreview);
+        emailInput.addEventListener('input', updateResumePreview);
+        phoneInput.addEventListener('input', updateResumePreview);
+        locationInput.addEventListener('input', updateResumePreview);
+        summaryInput.addEventListener('input', updateResumePreview);
+        experienceInput.addEventListener('input', updateResumePreview);
+        educationInput.addEventListener('input', updateResumePreview);
+        skillsInput.addEventListener('input', updateResumePreview);
+        
+        enhanceSummaryBtn.addEventListener('click', () => {
+            const enhancedSummary = enhanceWithAI(summaryInput.value, 'summary');
+            setTimeout(() => {
+                summaryInput.value = enhancedSummary;
+                updateResumePreview();
+            }, 1500);
+        });
+        
+        enhanceExperienceBtn.addEventListener('click', () => {
+            const enhancedExperience = enhanceWithAI(experienceInput.value, 'experience');
+            setTimeout(() => {
+                experienceInput.value = enhancedExperience;
+                updateResumePreview();
+            }, 1500);
+        });
+        
+        suggestSkillsBtn.addEventListener('click', () => {
+            const enhancedSkills = enhanceWithAI(skillsInput.value, 'skills');
+            setTimeout(() => {
+                skillsInput.value = enhancedSkills;
+                updateResumePreview();
+            }, 1500);
+        });
+        
+        generateResumeBtn.addEventListener('click', () => {
+            alert('Resume generated! Use the Download PDF button to save it.');
+        });
+        
+        downloadResumeBtn.addEventListener('click', () => {
+            alert('In a real application, this would generate and download a PDF of your resume.');
+        });
+        
+        // Initialize the preview
+        updateResumePreview();
+    </script>
+</body>
+</html>
+
+
